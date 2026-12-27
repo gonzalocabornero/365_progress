@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101722">
+<meta name="description" content="Registra tu progreso día a día.">
+<title>365 PROGRESS</title>
+<style>
+:root{
+--bg:#0b1018;--panel:#131d2a;--panel2:#1b2939;
+--line:#29394d;--txt:#f2f6fc;--muted:#91a1b5;
+--green:#5be3a5;--blue:#789bff;--orange:#ffc16f;--red:#ff7781
+}
+*{box-sizing:border-box}
+body{
+margin:0;background:radial-gradient(ellipse at 85% -15%,#203653 0,transparent 38%),var(--bg);
+color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif
+}
+button{cursor:pointer;font:inherit;color:inherit}
+.app{max-width:1180px;margin:auto;padding:22px 20px 70px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+height:43px;width:43px;border-radius:14px;
+background:linear-gradient(135deg,var(--green),#2caa87);
+display:grid;place-items:center;color:#07150f;
+font:800 17px system-ui,-apple-system,sans-serif
+}
+.brand h1{font:700 19px system-ui,-apple-system,sans-serif;margin:0}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.6px;margin-top:3px}
+.datepill,.iconbtn,.btn{
+border:1px solid var(--line);border-radius:12px;
+background:var(--panel);color:var(--txt);padding:10px 13px
+}
+.topright{display:flex;gap:8px}
+.nav{
+display:flex;gap:6px;overflow:auto;padding:5px;background:#111a26;
+border:1px solid var(--line);border-radius:15px;margin-bottom:23px
+}
+.nav button{
+white-space:nowrap;border:0;background:none;color:var(--muted);
+padding:11px 14px;border-radius:10px;font-weight:700;font-size:13px
+}
+.nav button.active{background:#26394b;color:var(--green)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#07150f;font-weight:800}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--red)}
+.page{display:none}
+.page.active{display:block}
+.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin:12px 0 20px}
+.eyebrow{font-size:11px;color:var(--green);font-weight:800;letter-spacing:2px}
+.welcome h2{font:700 clamp(26px,4vw,36px) system-ui,-apple-system,sans-serif;margin:7px 0}
+.welcome p{color:var(--muted);font-size:14px;margin:0}
+.grid{display:grid;gap:14px}
+.stats{grid-template-columns:repeat(4,1fr);margin-bottom:15px}
+.card{
+background:linear-gradient(145deg,#162231,#111a26);
+border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0
+}
+.statlabel{color:var(--muted);font-size:11px;font-weight:700}
+.statvalue{font:700 28px system-ui,-apple-system,sans-serif;margin:8px 0 3px}
+.statfoot{font-size:11px;color:var(--muted)}
+.green{color:var(--green)}
+.blue{color:var(--blue)}
+.orange{color:var(--orange)}
+.dashboard{grid-template-columns:1.25fr 1fr}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.sectionhead h3{font:700 16px system-ui,-apple-system,sans-serif;margin:0}
+.sectionhead span{font-size:11px;color:var(--muted)}
+.exercise-list{display:grid;gap:9px}
+.exercise-row{
+display:flex;align-items:center;justify-content:space-between;gap:10px;
+padding:12px;background:#1a2939;border:1px solid #293d52;border-radius:13px
+}
+.exleft{display:flex;align-items:center;gap:10px;min-width:0}
+.emoji{
+height:36px;width:36px;border-radius:11px;background:#2a3d50;
+display:grid;place-items:center;flex-shrink:0
+}
+.exname{font-weight:700;font-size:13px}
+.exsub{font-size:11px;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:5px}
+.setpill{
+background:#111a26;border:1px solid #2f455c;color:var(--txt);
+padding:3px 7px;border-radius:6px;font:600 11px system-ui,-apple-system,sans-serif
+}
+.exval{font:700 16px system-ui,-apple-system,sans-serif;white-space:nowrap}
+.empty{padding:18px;text-align:center;border:1px dashed var(--line);border-radius:13px;color:var(--muted);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.progresswrap{height:8px;border-radius:20px;background:#29384b;overflow:hidden;margin:12px 0}
+.progressbar{height:100%;background:linear-gradient(90deg,var(--green),#2da987);border-radius:20px}
+.goalrow{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.field{display:grid;gap:6px}
+.field label{font-size:12px;color:var(--muted);font-weight:700}
+.field input,.field select,.field textarea{
+width:100%;padding:12px;border:1px solid var(--line);
+border-radius:11px;background:#0d1622;color:var(--txt);outline:none
+}
+.field input:focus,.field select:focus{border-color:var(--green)}
+.wide{grid-column:1/-1}
+.series-list{display:grid;gap:8px;margin-top:10px}
+.series-item{
+display:flex;justify-content:space-between;align-items:center;
+gap:8px;padding:10px 12px;background:#0d1622;
+border:1px solid var(--line);border-radius:10px
+}
+.series-item small{color:var(--muted)}
+.calendarhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.calendarhead h3{font:700 20px system-ui,-apple-system,sans-serif;margin:0}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dow{text-align:center;color:var(--muted);font-size:11px;padding:7px}
+.day{
+min-height:67px;padding:7px;border:1px solid var(--line);border-radius:11px;
+background:#131e2b;color:var(--txt);display:flex;flex-direction:column;
+justify-content:space-between;text-align:left
+}
+.day.done{background:#143126;border-color:#28664e}
+.day.today{border-color:var(--blue)}
+.day.selected{outline:2px solid var(--green)}
+.day.other{opacity:.25}
+.daynum{font-size:12px;font-weight:700}
+.daycount{font-size:10px;color:var(--muted)}
+.tablewrap{overflow:auto}
+.table{width:100%;border-collapse:collapse;font-size:12px}
+.table th,.table td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line)}
+.table th{color:var(--muted)}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px}
+.tabs button{border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--muted);padding:8px 11px;font-size:12px}
+.tabs button.active{border-color:#39775f;color:var(--green);background:#153025}
+.chartbox{height:230px}
+.chartbox canvas{width:100%;height:100%}
+.goalcard{margin-bottom:10px}
+.goalhead{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.goalhead span{color:var(--muted);font-size:12px}
+.modalback{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.modalback.show{display:flex}
+.modal{width:min(520px,100%);max-height:92vh;overflow:auto;background:#14202e;border:1px solid var(--line);border-radius:20px;padding:22px}
+.modal h3{font:700 20px system-ui,-apple-system,sans-serif;margin:0 0 18px}
+.close{float:right}
+.toast{
+position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);
+background:#e8fff3;color:#092017;padding:12px 17px;border-radius:12px;
+font-weight:800;font-size:13px;opacity:0;transition:.2s;z-index:20
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.muted{color:var(--muted)}
+.tiny{font-size:11px}
+.bottom{text-align:center;color:#627187;font-size:11px;margin-top:25px}
+@media(max-width:820px){
+.stats{grid-template-columns:repeat(2,1fr)}
+.dashboard{grid-template-columns:1fr}
+.welcome{align-items:flex-start;flex-direction:column}
+.day{min-height:57px}
+}
+@media(max-width:480px){
+.app{padding:15px 12px 55px}
+.datepill{display:none}
+.card{padding:14px}
+.statvalue{font-size:24px}
+.nav button{padding:10px 12px}
+.formgrid{grid-template-columns:1fr}
+.wide{grid-column:auto}
+.calgrid{gap:4px}
+.day{min-height:48px;padding:5px}
+.daycount{font-size:9px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+<div class="brand">
+<div class="logo">365</div>
+<div><h1>365 PROGRESS</h1><small>YOUR YEAR. YOUR PROGRESS.</small></div>
+</div>
+<div class="topright">
+<span class="datepill" id="todayPill"></span>
+<button class="iconbtn" id="settingsBtn">⚙</button>
+</div>
+</header>
+
+<nav class="nav" id="nav">
+<button class="active" data-page="home">⌂ Inicio</button>
+<button data-page="calendar">▦ Calendario</button>
+<button data-page="stats">⌁ Estadísticas</button>
+<button data-page="exercises">＋ Ejercicios</button>
+<button data-page="goals">◎ Objetivos</button>
+<button data-page="history">◷ Historial</button>
+</nav>
+
+<main>
+<section class="page active" id="page-home">
+<div class="welcome">
+<div>
+<div class="eyebrow">TU PROGRESO, A TU MANERA</div>
+<h2>Un año para progresar.</h2>
+<p>Registra cada serie que haces. El resto lo cuentan tus datos.</p>
+</div>
+<button class="btn primary" id="quickAdd">＋ Registrar serie</button>
+</div>
+
+<div class="grid stats">
+<div class="card"><div class="statlabel">DÍAS CON ACTIVIDAD</div><div class="statvalue green" id="sDays">0</div><div class="statfoot">Días registrados</div></div>
+<div class="card"><div class="statlabel">SERIES TOTALES</div><div class="statvalue" id="sEntries">0</div><div class="statfoot">Tandas guardadas</div></div>
+<div class="card"><div class="statlabel">RACHA ACTUAL</div><div class="statvalue orange" id="sStreak">0</div><div class="statfoot">Días seguidos con actividad</div></div>
+<div class="card"><div class="statlabel">AÑO TRANSCURRIDO</div><div class="statvalue blue" id="sYear">0%</div><div class="statfoot" id="daysLeft">365 días de seguimiento</div></div>
+</div>
+
+<div class="grid dashboard">
+<div class="card">
+<div class="sectionhead"><h3>Actividad del día</h3><span id="homeDate"></span></div>
+<div id="todayList" class="exercise-list"></div>
+<div class="actions">
+<button class="btn primary" id="addToday">＋ Añadir serie</button>
+<button class="btn ghost" id="editToday">Ver otro día</button>
+</div>
+</div>
+
+<div class="card">
+<div class="sectionhead"><h3>Objetivos</h3><span id="goalCount">0 objetivos</span></div>
+<div id="miniGoals" class="exercise-list"></div>
+<div class="actions"><button class="btn ghost" id="newGoalHome">＋ Nuevo objetivo</button></div>
+</div>
+</div>
+
+<div class="card" style="margin-top:14px">
+<div class="sectionhead"><h3>Progreso del año</h3><span id="yearPercent">0%</span></div>
+<div class="progresswrap"><div class="progressbar" id="yearBar" style="width:0%"></div></div>
+<div class="statfoot" id="countdown">365 días</div>
+</div>
+
+<div class="card" style="margin-top:14px">
+<div class="sectionhead"><h3>Últimos registros</h3></div>
+<div id="recentList"></div>
+</div>
+</section>
+
+<section class="page" id="page-calendar">
+<div class="card">
+<div class="calendarhead">
+<button class="iconbtn" id="prevMonth">‹</button>
+<h3 id="monthTitle"></h3>
+<button class="iconbtn" id="nextMonth">›</button>
+</div>
+<div class="calgrid" id="calendarGrid"></div>
+</div>
+<div class="card" style="margin-top:14px">
+<div class="sectionhead"><h3 id="selectedTitle">Día seleccionado</h3></div>
+<div id="selectedEntries" class="exercise-list"></div>
+<div class="actions"><button class="btn primary" id="addSelected">＋ Añadir serie</button></div>
+</div>
+</section>
+
+<section class="page" id="page-stats">
+<div class="grid stats">
+<div class="card"><div class="statlabel">SERIES REGISTRADAS</div><div class="statvalue green" id="stTotal">0</div></div>
+<div class="card"><div class="statlabel">SERIES POR DÍA ACTIVO</div><div class="statvalue" id="stAvg">0</div></div>
+<div class="card"><div class="statlabel">EJERCICIOS ACTIVOS</div><div class="statvalue blue" id="stTypes">0</div></div>
+<div class="card"><div class="statlabel">MÁS SERIES EN UN DÍA</div><div class="statvalue orange" id="stBest">—</div></div>
+</div>
+
+<div class="card">
+<div class="sectionhead"><h3>Progreso por ejercicio</h3></div>
+<div class="tabs" id="chartTabs"></div>
+<div class="chartbox"><canvas id="chart"></canvas></div>
+<div class="tiny muted" id="chartCaption"></div>
+</div>
+
+<div class="card" style="margin-top:14px">
+<div class="sectionhead"><h3>Resumen de ejercicios</h3></div>
+<div id="statsTable"></div>
+</div>
+</section>
+
+<section class="page" id="page-exercises">
+<div class="card">
+<div class="sectionhead"><h3>Mis ejercicios</h3><button class="btn primary" id="newExercise">＋ Añadir</button></div>
+<div id="exerciseManager" class="exercise-list"></div>
+</div>
+</section>
+
+<section class="page" id="page-goals">
+<div class="card">
+<div class="sectionhead"><h3>Mis objetivos</h3><button class="btn primary" id="newGoal">＋ Crear objetivo</button></div>
+<div id="goalList"></div>
+</div>
+</section>
+
+<section class="page" id="page-history">
+<div class="card">
+<div class="sectionhead"><h3>Historial de series</h3></div>
+<div class="formgrid" style="margin-bottom:14px">
+<div class="field"><label>Ejercicio</label><select id="historyFilter"><option value="">Todos</option></select></div>
+<div class="field"><label>Fecha</label><input type="date" id="historyDate"></div>
+</div>
+<div id="historyTable" class="tablewrap"></div>
+</div>
+</section>
+</main>
+
+<div class="bottom">365 PROGRESS · CADA DÍA CUENTA.</div>
+</div>
+
+<div class="modalback" id="modalback">
+<div class="modal">
+<button class="iconbtn close" id="modalClose">✕</button>
+<div id="modalContent"></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const START='2026-12-21';
+const END='2027-12-21';
+const STORAGE='365progress_series_v2';
+
+const todayISO=()=>{
+ let d=new Date();
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+};
+const parseLocalDate=s=>{
+ let [y,m,d]=s.split('-').map(Number);
+ return new Date(y,m-1,d,12,0,0,0);
+};
+const localDateKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fmtDate=s=>parseLocalDate(s).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
+const shortDate=s=>parseLocalDate(s).toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'});
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let data={exercises:[],entries:{},goals:[]};
+let selectedDate=todayISO();
+let calDate=parseLocalDate(selectedDate);
+let chartExercise='';
+
+function migrate(old){
+ let result={exercises:old.exercises||[],entries:{},goals:old.goals||[]};
+ Object.entries(old.entries||{}).forEach(([date,items])=>{
+  result.entries[date]={};
+  Object.entries(items||{}).forEach(([id,value])=>{
+   if(Array.isArray(value)){
+    result.entries[date][id]=value.map(v=>({id:crypto.randomUUID(),value:Number(v.value??v)}));
+   }else if(value&&typeof value==='object'&&Array.isArray(value.series)){
+    result.entries[date][id]=value.series.map(v=>({id:v.id||crypto.randomUUID(),value:Number(v.value)}));
+   }else{
+    let n=Number(value)||0;
+    result.entries[date][id]=n>0?[{id:crypto.randomUUID(),value:n}]:[];
+   }
+  });
+ });
+ return result;
+}
+
+function load(){
+ try{
+  let raw=localStorage.getItem(STORAGE);
+  if(raw){
+   let x=JSON.parse(raw);
+   data={exercises:x.exercises||[],entries:x.entries||{},goals:x.goals||[]};
+  }else{
+   let old=localStorage.getItem('365progress');
+   if(old){
+    data=migrate(JSON.parse(old));
+    localStorage.setItem(STORAGE,JSON.stringify(data));
+   }
+  }
+ }catch(e){console.error(e)}
+}
+function save(){
+ localStorage.setItem(STORAGE,JSON.stringify(data));
+ render();
+}
+function toast(msg){
+ $('toast').textContent=msg;
+ $('toast').classList.add('show');
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200);
+}
+function openModal(html){
+ $('modalContent').innerHTML=html;
+ $('modalback').classList.add('show');
+}
+function closeModal(){$('modalback').classList.remove('show')}
+$('modalClose').onclick=closeModal;
+$('modalback').onclick=e=>{if(e.target===$('modalback'))closeModal()};
+
+function go(page){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $('page-'+page).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ if(page==='calendar')renderCalendar();
+ if(page==='stats')renderStats();
+ if(page==='history')renderHistory();
+}
+$('nav').onclick=e=>{
+ let b=e.target.closest('[data-page]');
+ if(b)go(b.dataset.page);
+};
+
+function dayEntries(date){return data.entries[date]||{}}
+function seriesFor(date,id){return dayEntries(date)[id]||[]}
+function totalSeries(date,id){return seriesFor(date,id).reduce((a,s)=>a+Number(s.value||0),0)}
+function bestSeries(date,id){return Math.max(0,...seriesFor(date,id).map(s=>Number(s.value)||0))}
+function totalFor(id){
+ return Object.keys(data.entries).reduce((sum,d)=>sum+totalSeries(d,id),0);
+}
+function totalEntries(){
+ return Object.values(data.entries).reduce((n,day)=>n+Object.values(day).reduce((a,arr)=>a+(Array.isArray(arr)?arr.length:0),0),0);
+}
+function activeDates(){
+ return Object.keys(data.entries).filter(d=>Object.values(dayEntries(d)).some(a=>Array.isArray(a)&&a.length));
+}
+function daysFor(id){
+ return Object.keys(data.entries).filter(d=>seriesFor(d,id).length).length;
+}
+function fmtVal(v,ex){
+ if(ex?.type==='tiempo'){
+  let n=Math.round(v);
+  return Math.floor(n/60)+'m '+(n%60)+'s';
+ }
+ return Number(v).toLocaleString('es-ES',{maximumFractionDigits:2});
+}
+function addExerciseForm(ex=null){
+ openModal(`<h3>${ex?'Editar ejercicio':'Nuevo ejercicio'}</h3>
+ <form id="exerciseForm" class="formgrid">
+ <div class="field wide"><label>Nombre</label><input name="name" required maxlength="35" placeholder="Ej. Flexiones" value="${esc(ex?.name||'')}"></div>
+ <div class="field"><label>Unidad</label><select name="type">
+ <option value="reps" ${ex?.type!=='tiempo'?'selected':''}>Repeticiones / cantidad</option>
+ <option value="tiempo" ${ex?.type==='tiempo'?'selected':''}>Tiempo (minutos y segundos)</option>
+ </select></div>
+ <div class="field"><label>Icono</label><input name="emoji" maxlength="4" value="${esc(ex?.emoji||'💪')}"></div>
+ <div class="actions wide"><button class="btn primary" type="submit">Guardar ejercicio</button></div>
+ </form>`);
+ $('exerciseForm').onsubmit=e=>{
+  e.preventDefault();
+  let f=new FormData(e.target),name=f.get('name').trim();
+  if(!name)return;
+  let obj={id:ex?.id||crypto.randomUUID(),name,type:f.get('type'),emoji:f.get('emoji')||'💪'};
+  if(ex)data.exercises=data.exercises.map(x=>x.id===ex.id?obj:x);
+  else data.exercises.push(obj);
+  closeModal();save();toast('Ejercicio guardado');
+ };
+}
+
+function recordForm(date=selectedDate,exId=''){
+ let opts=data.exercises.map(x=>`<option value="${x.id}" ${x.id===exId?'selected':''}>${esc(x.emoji)} ${esc(x.name)}</option>`).join('');
+ openModal(`<h3>Añadir serie</h3>
+ <form id="recordForm" class="formgrid">
+ <div class="field wide"><label>Fecha</label><input type="date" name="date" value="${date}" required></div>
+ <div class="field wide"><label>Ejercicio</label><select name="exercise" required>${opts}</select></div>
+ <div class="field wide"><label id="valueLabel">Cantidad de esta serie</label><input name="value" type="number" min="0.01" step="any" required placeholder="Ej. 20"></div>
+ <div class="wide tiny muted" id="recordHint">Cada registro se guarda como una serie independiente.</div>
+ <div class="actions wide"><button class="btn primary" type="submit">Guardar serie</button></div>
+ </form>`);
+ let sel=$('recordForm').elements.exercise;
+ let update=()=>{
+  let ex=data.exercises.find(x=>x.id===sel.value);
+  $('valueLabel').textContent=ex?.type==='tiempo'?'Duración de esta serie (segundos)':'Repeticiones de esta serie';
+  $('recordHint').textContent=ex?.type==='tiempo'?'Introduce el tiempo en segundos. Ejemplo: 120 = 2 minutos.':'Cada serie queda guardada por separado. El total y la mejor serie se calculan automáticamente.';
+ };
+ sel.onchange=update;update();
+ $('recordForm').onsubmit=e=>{
+  e.preventDefault();
+  let f=new FormData(e.target),d=f.get('date'),id=f.get('exercise'),v=Number(f.get('value'));
+  if(!data.exercises.some(x=>x.id===id)||!d||!Number.isFinite(v)||v<=0)return;
+  data.entries[d]??={};
+  data.entries[d][id]??=[];
+  if(!Array.isArray(data.entries[d][id]))data.entries[d][id]=[];
+  data.entries[d][id].push({id:crypto.randomUUID(),value:v});
+  selectedDate=d;
+  closeModal();save();toast('Serie guardada');
+ };
+}
+function editSeries(date,id,seriesId){
+ let ex=data.exercises.find(x=>x.id===id);
+ let arr=seriesFor(date,id);
+ let s=arr.find(x=>x.id===seriesId);
+ if(!s)return;
+ openModal(`<h3>Editar serie</h3>
+ <form id="editForm" class="formgrid">
+ <div class="field wide"><label>${esc(ex?.name||'Ejercicio')} · ${fmtDate(date)}</label>
+ <input name="value" type="number" min="0.01" step="any" value="${s.value}" required></div>
+ <div class="actions wide"><button class="btn primary">Guardar cambios</button><button type="button" class="btn danger" id="deleteSeries">Eliminar serie</button></div>
+ </form>`);
+ $('editForm').onsubmit=e=>{
+  e.preventDefault();
+  let v=Number(new FormData(e.target).get('value'));
+  if(v<=0)return;
+  s.value=v;
+  closeModal();save();toast('Serie actualizada');
+ };
+ $('deleteSeries').onclick=()=>{
+  data.entries[date][id]=arr.filter(x=>x.id!==seriesId);
+  if(!data.entries[date][id].length)delete data.entries[date][id];
+  if(!Object.keys(data.entries[date]).length)delete data.entries[date];
+  closeModal();save();toast('Serie eliminada');
+ };
+}
+
+function renderDay(date,container){
+ let items=Object.entries(dayEntries(date))
+ .map(([id,arr])=>({id,ex:data.exercises.find(x=>x.id===id),arr:Array.isArray(arr)?arr:[]}))
+ .filter(x=>x.ex&&x.arr.length);
+ container.innerHTML=items.length?items.map(x=>{
+  let total=x.arr.reduce((a,s)=>a+Number(s.value||0),0);
+  let best=Math.max(...x.arr.map(s=>Number(s.value)||0));
+  return `<div class="exercise-row" style="align-items:flex-start">
+   <div class="exleft" style="flex:1">
+    <div class="emoji">${esc(x.ex.emoji)}</div>
+    <div style="flex:1;min-width:0">
+     <div class="exname">${esc(x.ex.name)}</div>
+     <div class="exsub">
+      <span class="setpill">${x.arr.length} series</span>
+      <span class="setpill">Total: ${fmtVal(total,x.ex)}</span>
+      <span class="setpill">Mejor: ${fmtVal(best,x.ex)}</span>
+     </div>
+     <div class="series-list">
+      ${x.arr.map((s,i)=>`<div class="series-item">
+       <span><small>Serie ${i+1}</small><br><strong>${fmtVal(s.value,x.ex)}</strong></span>
+       <button class="iconbtn" data-editseries="${s.id}" data-ex="${x.id}" data-date="${date}">✎</button>
+      </div>`).join('')}
+     </div>
+    </div>
+   </div>
+   <button class="btn ghost" data-addex="${x.id}">＋</button>
+  </div>`;
+ }).join(''):'<div class="empty">Todavía no hay registros para este día.</div>';
+
+ container.querySelectorAll('[data-editseries]').forEach(b=>b.onclick=()=>editSeries(b.dataset.date,b.dataset.ex,b.dataset.editseries));
+ container.querySelectorAll('[data-addex]').forEach(b=>b.onclick=()=>recordForm(date,b.dataset.addex));
+}
+
+function renderHome(){
+ let dates=activeDates(),today=todayISO();
+ let d0=parseLocalDate(START),d1=parseLocalDate(END),now=parseLocalDate(today);
+ let elapsed=Math.max(0,Math.min(365,Math.floor((now-d0)/86400000)));
+ let left=Math.max(0,Math.ceil((d1-now)/86400000));
+ let pct=Math.max(0,Math.min(100,elapsed/365*100));
+ $('todayPill').textContent=new Date().toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'});
+ $('homeDate').textContent=fmtDate(today);
+ $('sDays').textContent=dates.length;
+ $('sEntries').textContent=totalEntries();
+ let streak=0,cur=parseLocalDate(today);
+ while(dates.includes(localDateKey(cur))){streak++;cur.setDate(cur.getDate()-1)}
+ $('sStreak').textContent=streak;
+ $('sYear').textContent=Math.round(pct)+'%';
+ $('daysLeft').textContent=left+' días hasta el cumpleaños';
+ $('countdown').innerHTML=left+' <span class="tiny muted">días</span>';
+ $('yearBar').style.width=pct+'%';
+ $('yearPercent').textContent=Math.round(pct)+'%';
+ renderDay(today,$('todayList'));
+ $('goalCount').textContent=data.goals.length+' objetivos';
+ $('miniGoals').innerHTML=data.goals.slice(0,3).map(g=>goalHTML(g)).join('')||'<div class="empty">Aún no has creado objetivos.</div>';
+ let recent=[];
+ dates.slice().reverse().forEach(date=>{
+  Object.entries(dayEntries(date)).forEach(([id,arr])=>{
+   let ex=data.exercises.find(x=>x.id===id);
+   if(ex&&Array.isArray(arr))arr.forEach((s,i)=>recent.push({date,id,ex,value:s.value,num:i+1}));
+  });
+ });
+ $('recentList').innerHTML=recent.length?`<div class="tablewrap"><table class="table">
+ <tr><th>Fecha</th><th>Ejercicio</th><th>Serie</th><th>Valor</th></tr>
+ ${recent.slice(0,8).map(x=>`<tr><td>${shortDate(x.date)}</td><td>${esc(x.ex.name)}</td><td>${x.num}</td><td><strong>${fmtVal(x.value,x.ex)}</strong></td></tr>`).join('')}
+ </table></div>`:'<div class="empty">Tus registros aparecerán aquí cuando empieces.</div>';
+}
+
+function renderCalendar(){
+ let y=calDate.getFullYear(),m=calDate.getMonth();
+ let first=new Date(y,m,1,12),start=new Date(y,m,1-first.getDay(),12);
+ let title=first.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+ $('monthTitle').textContent=title[0].toUpperCase()+title.slice(1);
+ let html=['D','L','M','X','J','V','S'].map(x=>`<div class="dow">${x}</div>`).join('');
+ for(let i=0;i<42;i++){
+  let d=new Date(start);d.setDate(start.getDate()+i);
+  let s=localDateKey(d);
+  let count=Object.values(dayEntries(s)).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0);
+  let cls='day'+(d.getMonth()!==m?' other':'')+(count?' done':'')+(s===todayISO()?' today':'')+(s===selectedDate?' selected':'');
+  html+=`<button class="${cls}" data-date="${s}"><span class="daynum">${d.getDate()}</span><span class="daycount">${count?count+' series':''}</span></button>`;
+ }
+ $('calendarGrid').innerHTML=html;
+ $('calendarGrid').querySelectorAll('[data-date]').forEach(b=>b.onclick=()=>{
+  selectedDate=b.dataset.date;renderCalendar();renderSelected();
+ });
+ renderSelected();
+}
+function renderSelected(){
+ $('selectedTitle').textContent=fmtDate(selectedDate);
+ renderDay(selectedDate,$('selectedEntries'));
+}
+function goalHTML(g){
+ let current=g.type==='exercise'?totalFor(g.exercise):activeDates().length;
+ let pct=Math.min(100,current/g.target*100);
+ let ex=data.exercises.find(x=>x.id===g.exercise);
+ return `<div class="card goalcard">
+ <div class="goalhead"><strong>${esc(g.name)}</strong><span>${Number(current).toLocaleString('es-ES')} / ${g.target} ${g.type==='days'?'días':esc(ex?.name||'unidades')}</span></div>
+ <div class="progresswrap"><div class="progressbar" style="width:${pct}%"></div></div>
+ <div class="goalrow"><span>${Math.round(pct)}% completado</span><button class="tiny btn ghost" data-delgoal="${g.id}">Eliminar</button></div>
+ </div>`;
+}
+function renderGoals(){
+ $('goalList').innerHTML=data.goals.map(goalHTML).join('')||'<div class="card empty">Todavía no tienes objetivos.</div>';
+ document.querySelectorAll('[data-delgoal]').forEach(b=>b.onclick=()=>{
+  data.goals=data.goals.filter(g=>g.id!==b.dataset.delgoal);save();
+ });
+}
+function renderExercises(){
+ $('exerciseManager').innerHTML=data.exercises.map(x=>`
+ <div class="exercise-row">
+ <div class="exleft"><div class="emoji">${esc(x.emoji)}</div><div><div class="exname">${esc(x.name)}</div><div class="exsub">${x.type==='tiempo'?'Tiempo en segundos':'Repeticiones'} · ${daysFor(x.id)} días registrados</div></div></div>
+ <div style="display:flex;gap:7px;align-items:center"><strong>${fmtVal(totalFor(x.id),x)}</strong><button class="iconbtn" data-exedit="${x.id}">✎</button><button class="iconbtn" data-exdel="${x.id}">×</button></div>
+ </div>`).join('')||'<div class="empty">No hay ejercicios todavía. Añade el primero.</div>';
+ document.querySelectorAll('[data-exedit]').forEach(b=>b.onclick=()=>addExerciseForm(data.exercises.find(x=>x.id===b.dataset.exedit)));
+ document.querySelectorAll('[data-exdel]').forEach(b=>b.onclick=()=>{
+  let id=b.dataset.exdel;
+  if(confirm('¿Eliminar este ejercicio y todos sus registros?')){
+   data.exercises=data.exercises.filter(x=>x.id!==id);
+   Object.keys(data.entries).forEach(d=>{delete data.entries[d][id];if(!Object.keys(data.entries[d]).length)delete data.entries[d]});
+   save();
+  }
+ });
+}
+function renderStats(){
+ let dates=activeDates(),ids=data.exercises.filter(x=>daysFor(x.id)>0);
+ $('stTotal').textContent=totalEntries();
+ $('stAvg').textContent=dates.length?(totalEntries()/dates.length).toFixed(1).replace('.',','):'0';
+ $('stTypes').textContent=ids.length;
+ let best=dates.map(d=>({d,n:Object.values(dayEntries(d)).reduce((a,v)=>a+(Array.isArray(v)?v.length:0),0)})).sort((a,b)=>b.n-a.n)[0];
+ $('stBest').textContent=best?best.n+' series':'—';
+ if(!chartExercise&&ids.length)chartExercise=ids[0].id;
+ if(!ids.some(x=>x.id===chartExercise))chartExercise=ids[0]?.id||'';
+ $('chartTabs').innerHTML=ids.map(x=>`<button class="${chartExercise===x.id?'active':''}" data-chart="${x.id}">${esc(x.name)}</button>`).join('')||'<span class="tiny muted">Añade ejercicios y registros.</span>';
+ $('chartTabs').querySelectorAll('[data-chart]').forEach(b=>b.onclick=()=>{chartExercise=b.dataset.chart;renderStats()});
+ drawChart();
+ $('statsTable').innerHTML=ids.length?`<div class="tablewrap"><table class="table">
+ <tr><th>Ejercicio</th><th>Total</th><th>Mejor serie</th><th>Series</th></tr>
+ ${ids.map(x=>{
+  let all=Object.values(data.entries).flatMap(d=>seriesForFrom(d,x.id));
+  let total=totalFor(x.id),max=Math.max(0,...all.map(s=>Number(s.value)||0));
+  return `<tr><td>${esc(x.emoji)} ${esc(x.name)}</td><td><strong>${fmtVal(total,x)}</strong></td><td>${fmtVal(max,x)}</td><td>${all.length}</td></tr>`;
+ }).join('')}</table></div>`:'<div class="empty">Todavía no hay estadísticas.</div>';
+}
+function seriesForFrom(day,id){return Array.isArray(day[id])?day[id]:[]}
+function drawChart(){
+ let c=$('chart'),ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,ratio=devicePixelRatio||1;
+ c.width=w*ratio;c.height=h*ratio;ctx.scale(ratio,ratio);ctx.clearRect(0,0,w,h);
+ let ex=data.exercises.find(x=>x.id===chartExercise);
+ if(!ex){ctx.fillStyle='#91a1b5';ctx.font='13px sans-serif';ctx.fillText('Registra datos para generar tu gráfica.',12,35);return}
+ let days=[];
+ for(let i=29;i>=0;i--){
+  let d=parseLocalDate(todayISO());d.setDate(d.getDate()-i);
+  let s=localDateKey(d);
+  days.push({s,v:bestSeries(s,ex.id)});
+ }
+ let max=Math.max(1,...days.map(x=>x.v)),left=38,right=10,top=15,bottom=28,cw=w-left-right,ch=h-top-bottom;
+ ctx.strokeStyle='#29394d';ctx.lineWidth=1;
+ for(let i=0;i<4;i++){let y=top+ch*i/3;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke()}
+ ctx.fillStyle='#91a1b5';ctx.font='10px sans-serif';
+ for(let i=0;i<4;i++)ctx.fillText((max*(1-i/3)).toFixed(0),3,top+ch*i/3+3);
+ let pts=days.map((d,i)=>({x:left+i*cw/29,y:top+ch-(d.v/max)*ch}));
+ ctx.strokeStyle='#5be3a5';ctx.lineWidth=2.5;ctx.beginPath();
+ pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+ pts.forEach((p,i)=>{if(days[i].v){ctx.fillStyle='#5be3a5';ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill()}});
+ ctx.fillStyle='#91a1b5';ctx.fillText('Hace 30 días',left,h-7);ctx.fillText('Hoy',w-35,h-7);
+ $('chartCaption').textContent=ex.name+' · Mejor serie de cada día.';
+}
+function renderHistory(){
+ let filter=$('historyFilter').value||'',date=$('historyDate').value||'';
+ $('historyFilter').innerHTML='<option value="">Todos los ejercicios</option>'+data.exercises.map(x=>`<option value="${x.id}" ${x.id===filter?'selected':''}>${esc(x.name)}</option>`).join('');
+ 
+ let rows=[];
+ Object.keys(data.entries).sort().reverse().forEach(d=>{
+  if(date && d!==date) return;
+  Object.entries(dayEntries(d)).forEach(([id,arr])=>{
+   if(filter && id!==filter) return;
+   let ex=data.exercises.find(x=>x.id===id);
+   if(ex && Array.isArray(arr)){
+    arr.forEach((s,i)=>rows.push({date:d,id,ex,s,num:i+1}));
+   }
+  });
+ });
+
+ $('historyTable').innerHTML=rows.length?`<table class="table">
+  <tr><th>Fecha</th><th>Ejercicio</th><th>Serie</th><th>Valor</th><th></th></tr>
+  ${rows.map(r=>`<tr>
+   <td>${shortDate(r.date)}</td>
+   <td>${esc(r.ex.emoji)} ${esc(r.ex.name)}</td>
+   <td>#${r.num}</td>
+   <td><strong>${fmtVal(r.s.value,r.ex)}</strong></td>
+   <td style="text-align:right"><button class="iconbtn" data-histedit="${r.s.id}" data-ex="${r.id}" data-date="${r.date}">✎</button></td>
+  </tr>`).join('')}
+ </table>`:'<div class="empty">No hay registros que coincidan con el filtro.</div>';
+
+ $('historyTable').querySelectorAll('[data-histedit]').forEach(b=>b.onclick=()=>editSeries(b.dataset.date,b.dataset.ex,b.dataset.histedit));
+}
+
+function addGoalForm(){
+ let opts=data.exercises.map(x=>`<option value="${x.id}">${esc(x.emoji)} ${esc(x.name)}</option>`).join('');
+ openModal(`<h3>Nuevo objetivo</h3>
+ <form id="goalForm" class="formgrid">
+  <div class="field wide"><label>Título del objetivo</label><input name="name" required maxlength="40" placeholder="Ej. 10.000 flexiones este año"></div>
+  <div class="field wide"><label>Tipo de meta</label><select name="type" id="goalType">
+   <option value="exercise">Acumular cantidad en un ejercicio</option>
+   <option value="days">Total de días con actividad</option>
+  </select></div>
+  <div class="field wide" id="goalExWrap"><label>Ejercicio</label><select name="exercise">${opts}</select></div>
+  <div class="field wide"><label>Cantidad objetivo</label><input name="target" type="number" min="1" required placeholder="Ej. 1000"></div>
+  <div class="actions wide"><button class="btn primary" type="submit">Crear objetivo</button></div>
+ </form>`);
+ $('goalType').onchange=e=>{
+  $('goalExWrap').style.display=e.target.value==='exercise'?'grid':'none';
+ };
+ $('goalForm').onsubmit=e=>{
+  e.preventDefault();
+  let f=new FormData(e.target);
+  let type=f.get('type');
+  if(type==='exercise' && !f.get('exercise')){toast('Crea primero un ejercicio');return;}
+  data.goals.push({
+   id:crypto.randomUUID(),
+   name:f.get('name').trim(),
+   type,
+   exercise:f.get('exercise'),
+   target:Number(f.get('target'))
+  });
+  closeModal();save();toast('Objetivo creado');
+ };
+}
+
+function openSettings(){
+ openModal(`<h3>Ajustes y datos</h3>
+ <div class="grid">
+  <p class="muted tiny" style="margin:0">Tus datos se guardan localmente en este navegador. Exporta una copia periódicamente para no perder tu progreso.</p>
+  <button class="btn" id="exportBtn">⬇ Exportar copia de seguridad (JSON)</button>
+  <label class="btn" style="text-align:center">⬆ Importar copia de seguridad<input type="file" id="importFile" accept=".json" hidden></label>
+  <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:6px 0">
+  <button class="btn danger" id="resetBtn">🗑 Borrar todos los datos</button>
+ </div>`);
+ $('exportBtn').onclick=()=>{
+  let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  let a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`365progress_${todayISO()}.json`;
+  a.click();
+ };
+ $('importFile').onchange=e=>{
+  let file=e.target.files[0];
+  if(!file)return;
+  let reader=new FileReader();
+  reader.onload=ev=>{
+   try{
+    let parsed=JSON.parse(ev.target.result);
+    if(parsed.exercises && parsed.entries){
+     data=parsed;
+     closeModal();save();toast('Datos importados correctamente');
+    }
+   }catch(err){toast('Archivo no válido')}
+  };
+  reader.readAsText(file);
+ };
+ $('resetBtn').onclick=()=>{
+  if(confirm('¿Seguro que quieres borrar TODOS tus ejercicios, series y objetivos? Esta acción no se puede deshacer.')){
+   localStorage.removeItem(STORAGE);
+   data={exercises:[],entries:{},goals:[]};
+   closeModal();save();toast('Datos eliminados');
+  }
+ };
+}
+
+function render(){
+ renderHome();
+ renderExercises();
+ renderGoals();
+ if($('page-calendar').classList.contains('active'))renderCalendar();
+ if($('page-stats').classList.contains('active'))renderStats();
+ if($('page-history').classList.contains('active'))renderHistory();
+}
+
+$('quickAdd').onclick=$('addToday').onclick=()=>{
+ if(!data.exercises.length){toast('Añade primero un ejercicio');addExerciseForm();return;}
+ recordForm(todayISO());
+};
+$('addSelected').onclick=()=>{
+ if(!data.exercises.length){toast('Añade primero un ejercicio');addExerciseForm();return;}
+ recordForm(selectedDate);
+};
+$('editToday').onclick=()=>go('calendar');
+$('newExercise').onclick=()=>addExerciseForm();
+$('newGoal').onclick=$('newGoalHome').onclick=()=>addGoalForm();
+$('settingsBtn').onclick=openSettings;
+$('prevMonth').onclick=()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar()};
+$('nextMonth').onclick=()=>{calDate.setMonth(calDate.getMonth()+1);renderCalendar()};
+$('historyFilter').onchange=$('historyDate').onchange=renderHistory;
+window.onresize=()=>{if($('page-stats').classList.contains('active'))drawChart()};
+
+load();
+render();
+</script>
+</body>
+</html>
